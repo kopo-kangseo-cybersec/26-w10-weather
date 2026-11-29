@@ -81,6 +81,13 @@ function App() {
 
   const current = weather?.current
   const currentInfo = current ? getWeatherInfo(current.weather_code) : null
+  const theme = current?.is_day === 0
+    ? 'night'
+    : current?.weather_code >= 51
+      ? 'rain'
+      : current?.weather_code === 3 || current?.weather_code === 45 || current?.weather_code === 48
+        ? 'cloudy'
+        : 'sunny'
   const WeatherIcon = weatherIcons[currentInfo?.icon] || Cloud
   const currentAir = air?.current
   const airStatus = currentAir
@@ -88,7 +95,7 @@ function App() {
     : null
 
   return (
-    <main className="dashboard">
+    <main className={`dashboard theme-${theme}`}>
       <header className="topbar">
         <a className="brand" href="#" aria-label="오늘의 하늘 홈">
           <span className="brand-mark"><Sun size={20} /></span>
@@ -111,7 +118,7 @@ function App() {
         <button
           type="button"
           className="unit-toggle"
-          aria-label={`온도 단위 현재 섭씨, 누르면 화씨`}
+          aria-label={`온도 단위: 현재 ${unit === 'C' ? '섭씨, 누르면 화씨' : '화씨, 누르면 섭씨'}`}
           onClick={() => setUnit((value) => value === 'C' ? 'F' : 'C')}
         >
           °{unit} <span>온도 단위</span>

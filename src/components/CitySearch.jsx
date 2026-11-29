@@ -49,7 +49,9 @@ function CitySearch({ onSelect }) {
   }
 
   function selectCity(result) {
-    const locality = [result.name, result.admin1].filter(Boolean).join(', ')
+    const locality = [result.name, result.admin1]
+      .filter((value, index, values) => value && values.indexOf(value) === index)
+      .join(', ')
     onSelect({
       name: `${locality}${result.country ? ` · ${result.country}` : ''}`,
       lat: result.latitude,
