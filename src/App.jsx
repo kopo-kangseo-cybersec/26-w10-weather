@@ -19,6 +19,9 @@ import {
   getAirQualityStatus,
   getWeatherInfo,
 } from './api/weather'
+import CitySearch from './components/CitySearch'
+import HourlyChart from './components/HourlyChart'
+import WeeklyForecast from './components/WeeklyForecast'
 import './App.css'
 
 const weatherIcons = {
@@ -33,6 +36,11 @@ const weatherIcons = {
   CloudLightning,
 }
 
+function formatTemperature(value, unit) {
+  if (!Number.isFinite(value)) return '--'
+  return Math.round(unit === 'F' ? (value * 9) / 5 + 32 : value)
+}
+
 function App() {
   const [city, setCity] = useState(DEFAULT_CITIES[0])
   const [weather, setWeather] = useState(null)
@@ -40,6 +48,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [retryToken, setRetryToken] = useState(0)
+  const [unit, setUnit] = useState('C')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -97,6 +106,18 @@ function App() {
         <div className="updated"><span className="live-dot" /> 실시간 업데이트</div>
       </section>
 
+      <div className="search-row">
+        <CitySearch onSelect={chooseCity} />
+        <button
+          type="button"
+          className="unit-toggle"
+          aria-label={`온도 단위 현재 섭씨, 누르면 화씨`}
+          onClick={() => setUnit((value) => value === 'C' ? 'F' : 'C')}
+        >
+          °{unit} <span>온도 단위</span>
+        </button>
+      </div>
+
       <nav className="city-list" aria-label="주요 도시">
         {DEFAULT_CITIES.map((item) => (
           <button
@@ -124,37 +145,42 @@ function App() {
 
       {loading ? (
         <div className="notice loading" role="status">날씨와 공기 정보를 불러오는 중...</div>
-      ) : (
-        <section className="overview">
-          <article className="weather-card">
-            <div className="card-kicker"><MapPin size={16} /> {city.name}</div>
-            <div className="current-weather">
-              <div>
-                <p className="temperature">{Math.round(current?.temperature_2m ?? 0)}°</p>
-                <p className="condition">{currentInfo?.label}</p>
+      ) : weather && air ? (
+        <>
+          <section className="overview">
+            <article className="weather-card">
+              <div className="card-kicker"><MapPin size={16} /> {city.name}</div>
+              <div className="current-weather">
+                <div>
+                  <p className="temperature">{formatTemperature(current?.temperature_2m, unit)}°</p>
+                  <p className="condition">{currentInfo?.label}</p>
+                </div>
+                <WeatherIcon className="weather-symbol" size={76} strokeWidth={1.5} />
               </div>
-              <WeatherIcon className="weather-symbol" size={76} strokeWidth={1.5} />
-            </div>
-            <div className="weather-details">
-              <div><span>체감 온도</span><strong>{Math.round(current?.apparent_temperature ?? 0)}°</strong></div>
-              <div><span>습도</span><strong><Droplets size={15} /> {current?.relative_humidity_2m ?? '--'}%</strong></div>
-              <div><span>풍속</span><strong><Wind size={15} /> {current?.wind_speed_10m ?? '--'} km/h</strong></div>
-            </div>
-          </article>
+              <div className="weather-details">
+                <div><span>체감 온도</span><strong>{formatTemperature(current?.apparent_temperature, unit)}°</strong></div>
+                <div><span>습도</span><strong><Droplets size={15} /> {current?.relative_humidity_2m ?? '--'}%</strong></div>
+                <div><span>풍속</span><strong><Wind size={15} /> {current?.wind_speed_10m ?? '--'} km/h</strong></div>
+              </div>
+            </article>
 
-          <article className="air-card">
-            <div className="section-heading">
-              <div><p className="eyebrow">AIR QUALITY</p><h2>미세먼지</h2></div>
-              {airStatus && <span className="air-badge" style={{ '--badge': airStatus.badgeColor }}>{airStatus.status}</span>}
-            </div>
-            <div className="pollutants">
-              <div className="pollutant"><span>PM10 <small>미세먼지</small></span><strong>{currentAir?.pm10 ?? '--'}<small> μg/m³</small></strong></div>
-              <div className="pollutant"><span>PM2.5 <small>초미세먼지</small></span><strong>{currentAir?.pm2_5 ?? '--'}<small> μg/m³</small></strong></div>
-            </div>
-            <p className="air-footnote">한국 환경부 등급 기준</p>
-          </article>
-        </section>
-      )}
+            <article className="air-card">
+              <div className="section-heading">
+                <div><p className="eyebrow">AIR QUALITY</p><h2>미세먼지</h2></div>
+                {airStatus && <span className="air-badge" style={{ '--badge': airStatus.badgeColor }}>{airStatus.status}</span>}
+              </div>
+              <div className="pollutants">
+                <div className="pollutant"><span>PM10 <small>미세먼지</small></span><strong>{currentAir?.pm10 ?? '--'}<small> μg/m³</small></strong></div>
+                <div className="pollutant"><span>PM2.5 <small>초미세먼지</small></span><strong>{currentAir?.pm2_5 ?? '--'}<small> μg/m³</small></strong></div>
+              </div>
+              <p className="air-footnote">한국 환경부 등급 기준</p>
+            </article>
+          </section>
+
+          <HourlyChart weather={weather} unit={unit} formatTemperature={formatTemperature} />
+          <WeeklyForecast weather={weather} unit={unit} formatTemperature={formatTemperature} />
+        </>
+      ) : null}
 
       <footer>날씨 데이터 제공: Open-Meteo · 모든 연결은 HTTPS를 사용합니다.</footer>
     </main>
