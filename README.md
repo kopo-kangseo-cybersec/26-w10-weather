@@ -22,10 +22,17 @@ Open-Meteo의 날씨·대기질·Geocoding HTTPS 엔드포인트 응답을 직�
 
 ## 실행 및 배포 링크
 
-- Netlify 배포 URL: 미배포 — Netlify 계정 인증 및 배포 설정 대기
+- Netlify 배포 URL: https://26-w10-weather-sj.netlify.app/
 - GitHub Pages 배포 URL: https://oska0706.github.io/26-w10-weather/
 - 빌드/정적 검사/테스트: `npm run build`, `npm run lint`, `npm run test` 통과 (테스트 4개)
 
 ## 커스터마이징한 부분
 
 시간대와 날씨 코드에 따라 배경 테마가 바뀝니다. 온도 단위 전환도 추가해 현재 상태와 시간별·일별 예보를 함께 변환합니다.
+
+## 배포 검증 기록 (2026-11-30)
+
+- Netlify와 GitHub Pages에서 실제 화면을 열어 주요 기능을 확인했습니다.
+- Netlify 기존 사이트를 GitHub 저장소의 `dev` 브랜치에 연결했습니다. 빌드 명령은 `npm run build`, 공개 폴더는 `dist`입니다.
+- 로컬 빌드, 정적 검사와 기존 자동 테스트를 다시 실행해 통과했습니다.
+- 두 배포에서 현재 날씨와 PM10·PM2.5가 표시되었고, Netlify에서 서울 → 부산 선택 시 날씨·대기질이 갱신되었습니다.
